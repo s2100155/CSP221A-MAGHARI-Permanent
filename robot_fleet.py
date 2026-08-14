@@ -72,6 +72,17 @@ class CleaningRobot(Robot):
         return f"{self.name} cleaned the area with {self.dust_capacity}L dust capacity."
 
 
+class DroneRobot(Robot):
+    def __init__(self, name, battery=100, max_altitude=100):
+        super().__init__(name, battery)
+        self.max_altitude = max_altitude
+
+    def perform_task(self, **kwargs):
+        altitude = kwargs.get("altitude", self.max_altitude)
+        self.use_battery(10)
+        return f"{self.name} flew to an altitude of {altitude} meters."
+
+
 def fleet_report(robots):
     for robot in robots:
         print(str(robot))
@@ -123,21 +134,28 @@ def demonstrate_corrected_class_attribute():
 
 if __name__ == "__main__":
     cleaning_robot = CleaningRobot("Roomba", battery=100, dust_capacity=5)
+    drone_robot = DroneRobot("Aqua-Drone", battery=15, max_altitude=200)
 
     print("=== Fleet Report ===")
-    fleet_report([cleaning_robot])
+    fleet_report([cleaning_robot, drone_robot])
 
     print("\n=== Robot Representations ===")
     print(str(cleaning_robot))
     print(repr(cleaning_robot))
+    print(repr(drone_robot))
 
     print("\n=== Polymorphism ===")
     run_task_safely(cleaning_robot)
+    run_task_safely(drone_robot, altitude=150)
+
+    print("\n=== Insufficient Battery Test ===")
+    low_battery_drone = DroneRobot("Low-Battery Drone", battery=5)
+    run_task_safely(low_battery_drone)
 
     print("\n=== Alternative Constructor ===")
-    config = {"name": "Config Cleaner", "battery": 80}
-    config_robot = CleaningRobot.from_config(config)
-    print(config_robot)
+    config = {"name": "Config Drone", "battery": 80}
+    config_drone = DroneRobot.from_config(config)
+    print(config_drone)
 
     print("\n=== Decorator Metadata ===")
     print(CleaningRobot.perform_task.__name__)
