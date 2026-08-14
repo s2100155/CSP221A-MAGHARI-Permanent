@@ -68,6 +68,7 @@ class CleaningRobot(Robot):
 
     @log_action
     def perform_task(self, **kwargs):
+        print("DEBUG: perform_task called")
         self.use_battery(20)
         return f"{self.name} cleaned the area with {self.dust_capacity}L dust capacity."
 
