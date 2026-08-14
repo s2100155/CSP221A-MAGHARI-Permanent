@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from functools import wraps
 import logging
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -11,6 +12,16 @@ class InsufficientBatteryError(Exception):
         self.available = available
         message = f"{robot_name} needs {required}% battery for this task but only has {available}%."
         super().__init__(message)
+
+
+def log_action(func):
+    @wraps(func)
+    def wrapper(self, *args, **kwargs):
+        logging.info("%s is starting %s", self.name, func.__name__)
+        result = func(self, *args, **kwargs)
+        logging.info("%s finished %s", self.name, func.__name__)
+        return result
+    return wrapper
 
 
 class Robot(ABC):
@@ -48,3 +59,19 @@ class Robot(ABC):
     @classmethod
     def from_config(cls, config):
         return cls(name=config["name"], battery=config.get("battery", 100))
+
+
+class CleaningRobot(Robot):
+    def __init__(self, name, battery=100, dust_capacity=5):
+        super().__init__(name, battery)
+        self.dust_capacity = dust_capacity
+
+    @log_action
+    def perform_task(self, **kwargs):
+        self.use_battery(20)
+        return f"{self.name} cleaned the area with {self.dust_capacity}L dust capacity."
+
+
+if __name__ == "__main__":
+    cleaning_robot = CleaningRobot("Roomba", battery=100, dust_capacity=5)
+    print(cleaning_robot.perform_task())
