@@ -72,6 +72,80 @@ class CleaningRobot(Robot):
         return f"{self.name} cleaned the area with {self.dust_capacity}L dust capacity."
 
 
+def fleet_report(robots):
+    for robot in robots:
+        print(str(robot))
+
+
+def run_task_safely(robot, **kwargs):
+    try:
+        result = robot.perform_task(**kwargs)
+    except InsufficientBatteryError as error:
+        logging.error(error)
+    else:
+        print(result)
+    finally:
+        print(f"{robot.name} current battery: {robot.battery}%")
+
+
+class BadRobot:
+    tasks = []
+
+    def __init__(self, name):
+        self.name = name
+
+
+def demonstrate_mutable_class_attribute():
+    robot1 = BadRobot("Robot 1")
+    robot2 = BadRobot("Robot 2")
+    robot1.tasks.append("Cleaning")
+    print("Mutable class attribute bug:")
+    print("Robot 1 tasks:", robot1.tasks)
+    print("Robot 2 tasks:", robot2.tasks)
+    print("Both robots share the same list.")
+
+
+class GoodRobot:
+    def __init__(self, name):
+        self.name = name
+        self.tasks = []
+
+
+def demonstrate_corrected_class_attribute():
+    robot1 = GoodRobot("Robot 1")
+    robot2 = GoodRobot("Robot 2")
+    robot1.tasks.append("Cleaning")
+    print("\nCorrected version:")
+    print("Robot 1 tasks:", robot1.tasks)
+    print("Robot 2 tasks:", robot2.tasks)
+    print("Each robot has its own list.")
+
+
 if __name__ == "__main__":
     cleaning_robot = CleaningRobot("Roomba", battery=100, dust_capacity=5)
-    print(cleaning_robot.perform_task())
+
+    print("=== Fleet Report ===")
+    fleet_report([cleaning_robot])
+
+    print("\n=== Robot Representations ===")
+    print(str(cleaning_robot))
+    print(repr(cleaning_robot))
+
+    print("\n=== Polymorphism ===")
+    run_task_safely(cleaning_robot)
+
+    print("\n=== Alternative Constructor ===")
+    config = {"name": "Config Cleaner", "battery": 80}
+    config_robot = CleaningRobot.from_config(config)
+    print(config_robot)
+
+    print("\n=== Decorator Metadata ===")
+    print(CleaningRobot.perform_task.__name__)
+    print(CleaningRobot.perform_task.__doc__)
+
+    print("\n=== Mutable Class Attribute Demonstration ===")
+    demonstrate_mutable_class_attribute()
+    demonstrate_corrected_class_attribute()
+
+    print("\n=== Population ===")
+    print("Robot population:", Robot.population)
